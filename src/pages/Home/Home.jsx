@@ -8,7 +8,6 @@ import museum1 from "../../assets/museum1.jpg"
 import owner from "../../assets/owner.jpg"
 import ViceChairman from "../../assets/ViceChairman.jpg"
 import GeneralSecretary from "../../assets/GeneralSecretary.jpg"
-import JointSecretary from "../../assets/JointSecretary.jpg"
 
 import { supabase } from "../../supabaseClient"
 
@@ -167,41 +166,6 @@ function Home() {
         </div>
       </section>
 
-      {/* LEADERS */}
-      <section className="leaders-section">
-        <p className="section-eyebrow center">{t('leaders.eyebrow')}</p>
-        <h2 className="section-heading center">{t('leaders.title')}</h2>
-        <div className="leaders-grid">
-          <div className="leader-card">
-            <div className="leader-img-wrap">
-              <img src={ViceChairman} alt="Vice Chairman" />
-            </div>
-            <div className="leader-info">
-              <h3>Gurram Thirupathi Reddy</h3>
-              <span className="leader-role">{t('leaders.viceChairman')}</span>
-            </div>
-          </div>
-          <div className="leader-card">
-            <div className="leader-img-wrap">
-              <img src={GeneralSecretary} alt="General Secretary" />
-            </div>
-            <div className="leader-info">
-              <h3>Kumbam Srinivas Reddy</h3>
-              <span className="leader-role">{t('leaders.generalSecretary')}</span>
-            </div>
-          </div>
-          <div className="leader-card">
-            <div className="leader-img-wrap">
-              <img src={JointSecretary} alt="Joint Secretary" />
-            </div>
-            <div className="leader-info">
-              <h3>Velgapuri Narasima Rao</h3>
-              <span className="leader-role">{t('leaders.jointSecretary')}</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* PROJECTS + PRESS */}
       <section className="media-section">
         <div className="media-col">
@@ -269,66 +233,97 @@ function Home() {
         </div>
       </section>
 
-      {/* TEAM */}
-      <section className="team-section">
-        <p className="section-eyebrow center">The People Behind the Work</p>
-        <h2 className="section-heading center" style={{ color: "var(--white)" }}>Our Team</h2>
-        <div className="team-rule" />
-
-        {teamMembers.length > 0 ? (
-          <div className="team-carousel-outer">
-      <div className="team-carousel-wrap">
-
-        <button
-          className="team-carousel-btn btn-prev"
-          onClick={() => moveCarousel(-1)}
-          aria-label="Previous team member"
-        >
-          &#8592;
-        </button>
-
-        <div className="team-carousel-track">
-          {teamMembers.map((member, i) => (
-            <div className={getCardClass(i)} key={member.id}>
-              <div className="team-img-wrap">
-                <img
-                  src={member.image}
-                  alt={member.name}
-                  onError={e => { e.target.onerror = null; e.target.src = 'https://via.placeholder.com/220x260?text=No+Image' }}
-                />
+      {/* LEADERS + TEAM */}
+      <section className="leaders-team-section">
+        <div className="lt-col lt-leaders">
+          <p className="section-eyebrow center">{t('leaders.eyebrow')}</p>
+          <h2 className="section-heading center" style={{ color: "var(--white)" }}>{t('leaders.title')}</h2>
+          <div className="lt-rule" />
+          <div className="leaders-grid">
+            <div className="leader-card">
+              <div className="leader-img-wrap">
+                <img src={ViceChairman} alt="Vice Chairman" />
               </div>
-              <div className="team-info">
-                <h3>{member.name}</h3>
-                <p>{member.role}</p>
+              <div className="leader-info">
+                <h3>Gurram Thirupathi Reddy</h3>
+                <span className="leader-role">{t('leaders.viceChairman')}</span>
               </div>
             </div>
-          ))}
+            <div className="leader-card">
+              <div className="leader-img-wrap">
+                <img src={GeneralSecretary} alt="General Secretary" />
+              </div>
+              <div className="leader-info">
+                <h3>Kumbam Srinivas Reddy</h3>
+                <span className="leader-role">{t('leaders.generalSecretary')}</span>
+              </div>
+            </div>
+            {/* Joint Secretary card removed */}
+          </div>
         </div>
 
-        <button
-          className="team-carousel-btn btn-next"
-          onClick={() => moveCarousel(1)}
-          aria-label="Next team member"
-        >
-          &#8594;
-        </button>
-      </div>
+        <div className="lt-divider" />
 
-      <div className="team-carousel-dots">
-        {teamMembers.map((_, i) => (
-          <button
-            key={i}
-            className={`dot${i === currentIndex ? " active" : ""}`}
-            onClick={() => goTo(i)}
-            aria-label={`Go to team member ${i + 1}`}
-          />
-        ))}
-      </div>
-    </div>
-  ) : (
-    <p className="empty-msg center">No team members available</p>
-  )}
-</section>
+        <div className="lt-col lt-team">
+          <p className="section-eyebrow center">The People Behind the Work</p>
+          <h2 className="section-heading center" style={{ color: "var(--white)" }}>Our Team</h2>
+          <div className="lt-rule" />
+
+          {teamMembers.length > 0 ? (
+            <div className="team-carousel-outer">
+              <div className="team-carousel-wrap">
+
+                <button
+                  className="team-carousel-btn btn-prev"
+                  onClick={() => moveCarousel(-1)}
+                  aria-label="Previous team member"
+                >
+                  &#8592;
+                </button>
+
+                <div className="team-carousel-track">
+                  {teamMembers.map((member, i) => (
+                    <div className={getCardClass(i)} key={member.id}>
+                      <div className="team-img-wrap">
+                        <img
+                          src={member.image}
+                          alt={member.name}
+                          onError={e => { e.target.onerror = null; e.target.src = 'https://via.placeholder.com/220x260?text=No+Image' }}
+                        />
+                      </div>
+                      <div className="team-info">
+                        <h3>{member.name}</h3>
+                        <p>{member.role}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <button
+                  className="team-carousel-btn btn-next"
+                  onClick={() => moveCarousel(1)}
+                  aria-label="Next team member"
+                >
+                  &#8594;
+                </button>
+              </div>
+
+              <div className="team-carousel-dots">
+                {teamMembers.map((_, i) => (
+                  <button
+                    key={i}
+                    className={`dot${i === currentIndex ? " active" : ""}`}
+                    onClick={() => goTo(i)}
+                    aria-label={`Go to team member ${i + 1}`}
+                  />
+                ))}
+              </div>
+            </div>
+          ) : (
+            <p className="empty-msg center">No team members available</p>
+          )}
+        </div>
+      </section>
 
     </div>
   )
