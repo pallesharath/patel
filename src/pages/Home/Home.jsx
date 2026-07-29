@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react"
+﻿import { useEffect, useRef, useState } from "react"
 import { Link } from "react-router-dom"
 import { useTranslation } from 'react-i18next'
 import "./Home.css"
@@ -80,34 +80,25 @@ function Home() {
     fetchTeamMembers()
   }, [])
 
-  const [currentIndex, setCurrentIndex] = useState(0)
-  const n = teamMembers.length
-  
-  const mod = (x, m) => ((x % m) + m) % m
+  const teamTrackRef = useRef(null)
 
-  const getCardClass = (i) => {
-    if (n === 0) return "team-card"
-    const offset = mod(i - currentIndex, n)
-    if (offset === 0) return "team-card tc-active"
-    if (offset === 1) return "team-card tc-next"
-    if (offset === n - 1) return "team-card tc-prev"
-    if (offset === 2) return "team-card tc-far-next"
-    if (offset === n - 2) return "team-card tc-far-prev"
-    return "team-card tc-hidden"
+  const scrollTeam = (dir) => {
+    const el = teamTrackRef.current
+    if (!el) return
+    const card = el.querySelector(".team-card")
+    const gap = 18
+    const cardWidth = card ? card.offsetWidth + gap : 200
+    el.scrollBy({ left: dir * cardWidth, behavior: "smooth" })
   }
-
-  const moveCarousel = (dir) => setCurrentIndex((prev) => mod(prev + dir, n))
-  const goTo = (i) => setCurrentIndex(i)
 
   useEffect(() => {
     const handleKey = (e) => {
-      if (n === 0) return
-      if (e.key === "ArrowLeft") moveCarousel(-1)
-      if (e.key === "ArrowRight") moveCarousel(1)
+      if (e.key === "ArrowLeft") scrollTeam(-1)
+      if (e.key === "ArrowRight") scrollTeam(1)
     }
     window.addEventListener("keydown", handleKey)
     return () => window.removeEventListener("keydown", handleKey)
-  }, [n, moveCarousel])
+  }, [])
 
   return (
     <div className="home">
@@ -275,15 +266,15 @@ function Home() {
 
                 <button
                   className="team-carousel-btn btn-prev"
-                  onClick={() => moveCarousel(-1)}
+                  onClick={() => scrollTeam(-1)}
                   aria-label="Previous team member"
                 >
                   &#8592;
                 </button>
 
-                <div className="team-carousel-track">
-                  {teamMembers.map((member, i) => (
-                    <div className={getCardClass(i)} key={member.id}>
+                <div className="team-carousel-track" ref={teamTrackRef}>
+                  {teamMembers.map((member) => (
+                    <div className="team-card" key={member.id}>
                       <div className="team-img-wrap">
                         <img
                           src={member.image}
@@ -301,22 +292,11 @@ function Home() {
 
                 <button
                   className="team-carousel-btn btn-next"
-                  onClick={() => moveCarousel(1)}
+                  onClick={() => scrollTeam(1)}
                   aria-label="Next team member"
                 >
                   &#8594;
                 </button>
-              </div>
-
-              <div className="team-carousel-dots">
-                {teamMembers.map((_, i) => (
-                  <button
-                    key={i}
-                    className={`dot${i === currentIndex ? " active" : ""}`}
-                    onClick={() => goTo(i)}
-                    aria-label={`Go to team member ${i + 1}`}
-                  />
-                ))}
               </div>
             </div>
           ) : (

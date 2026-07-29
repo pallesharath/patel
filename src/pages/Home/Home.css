@@ -19,6 +19,11 @@
  
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
  
+html, body {
+  overflow-x: hidden;
+  width: 100%;
+}
+ 
 body {
   background-color: var(--white);
   color: var(--ink);
@@ -28,7 +33,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
  
-.home { overflow-x: hidden; }
+.home { overflow-x: hidden; max-width: 100vw; }
  
 .section-eyebrow {
   font-family: var(--font-body);
@@ -566,7 +571,8 @@ body {
 }
  
 /* ═══════════════════════════════════════════
-   LEADERS + TEAM — SIDE BY SIDE
+   LEADERS + TEAM — SIDE BY SIDE, SAME SCROLL
+   STRIP DESIGN ON EVERY SCREEN SIZE
    ═══════════════════════════════════════════ */
  
 .leaders-team-section {
@@ -602,11 +608,40 @@ body {
  
 .lt-rule { width: 48px; height: 2px; background: var(--gold); margin: 20px auto 40px; }
  
-.leaders-grid {
+/* Shared "hide native scrollbar but keep it scrollable" behaviour,
+   used by both the leaders row and the team row on all screen sizes */
+.leaders-grid,
+.team-carousel-track {
   display: flex;
-  justify-content: center;
-  gap: 28px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 22px;
+  padding: 4px 4px 10px;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.leaders-grid::-webkit-scrollbar,
+.team-carousel-track::-webkit-scrollbar {
+  display: none;
+  height: 0;
+}
+ 
+.leaders-grid { justify-content: center; }
+ 
+/* .team-carousel-track sits next to the arrow buttons inside a flex row
+   (.team-carousel-wrap). Flex items refuse to shrink below their content's
+   natural width by default, so without this the track just grows to fit
+   every card and the extras get clipped instead of becoming scrollable.
+   This is what makes the row actually scroll on every screen size. */
+.team-carousel-track {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+ 
+.team-carousel-wrap {
+  width: 100%;
 }
  
 .leader-card {
@@ -614,6 +649,8 @@ body {
   border-radius: 6px;
   overflow: hidden;
   width: 200px;
+  flex: 0 0 200px;
+  scroll-snap-align: start;
   box-shadow: 0 8px 28px rgba(0,0,0,0.35);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
   text-align: center;
@@ -672,82 +709,32 @@ body {
   display: block;
 }
  
-/* Team carousel (now living inside .lt-team, narrower column) */
+/* Team scroll strip — same card language as leadership, no blur/scale/3D */
 .team-carousel-outer { position: relative; z-index: 1; }
  
 .team-carousel-wrap {
   position: relative;
-  height: 340px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
- 
-.team-carousel-track {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
  
 .team-card {
-  position: absolute;
   background: rgba(255,255,255,0.05);
   border: 1px solid rgba(184,134,11,0.25);
   border-radius: 6px;
   width: 180px;
+  flex: 0 0 180px;
+  scroll-snap-align: start;
   overflow: hidden;
   text-align: center;
   padding-bottom: 16px;
-  transition: transform 0.5s cubic-bezier(0.4,0,0.2,1),
-              opacity   0.5s cubic-bezier(0.4,0,0.2,1),
-              filter    0.5s cubic-bezier(0.4,0,0.2,1),
-              border-color 0.5s ease,
-              box-shadow   0.5s ease;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
 }
  
-.team-card.tc-active {
-  transform: translateX(0) scale(1);
-  opacity: 1;
-  filter: none;
-  z-index: 10;
+.team-card:hover {
+  transform: translateY(-6px);
   border-color: rgba(184,134,11,0.7);
-  box-shadow: 0 16px 48px rgba(0,0,0,0.55);
-}
- 
-.team-card.tc-prev {
-  transform: translateX(-160px) scale(0.8);
-  opacity: 0.5;
-  filter: blur(3px);
-  z-index: 5;
-}
-.team-card.tc-next {
-  transform: translateX(160px) scale(0.8);
-  opacity: 0.5;
-  filter: blur(3px);
-  z-index: 5;
-}
- 
-.team-card.tc-far-prev {
-  transform: translateX(-260px) scale(0.6);
-  opacity: 0.15;
-  filter: blur(6px);
-  z-index: 1;
-}
-.team-card.tc-far-next {
-  transform: translateX(260px) scale(0.6);
-  opacity: 0.15;
-  filter: blur(6px);
-  z-index: 1;
-}
- 
-.team-card.tc-hidden {
-  opacity: 0;
-  pointer-events: none;
-  z-index: 0;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.45);
 }
  
 .team-img-wrap { height: 210px; overflow: hidden; }
@@ -759,7 +746,7 @@ body {
   transition: transform 0.5s ease;
 }
  
-.team-card.tc-active:hover .team-img-wrap img { transform: scale(1.06); }
+.team-card:hover .team-img-wrap img { transform: scale(1.06); }
  
 .team-info { padding: 14px; text-align: center; }
  
@@ -782,9 +769,7 @@ body {
 }
  
 .team-carousel-btn {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
+  flex-shrink: 0;
   background: rgba(184,134,11,0.75);
   border: none;
   color: var(--forest);
@@ -800,39 +785,12 @@ body {
   justify-content: center;
   transition: background 0.25s ease, transform 0.25s ease;
   line-height: 1;
+  margin: 0 8px;
 }
  
 .team-carousel-btn:hover {
   background: var(--gold-light);
-  transform: translateY(-50%) scale(1.08);
-}
- 
-.team-carousel-btn.btn-prev { left: 4px; }
-.team-carousel-btn.btn-next { right: 4px; }
- 
-.team-carousel-dots {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 24px;
-  position: relative;
-  z-index: 1;
-}
- 
-.team-carousel-dots .dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: rgba(184,134,11,0.3);
-  cursor: pointer;
-  border: none;
-  padding: 0;
-  transition: background 0.3s ease, transform 0.3s ease;
-}
- 
-.team-carousel-dots .dot.active {
-  background: var(--gold-light);
-  transform: scale(1.3);
+  transform: scale(1.08);
 }
  
 /* ─── RESPONSIVE ─── */
@@ -893,40 +851,20 @@ body {
     flex-direction: column;
     padding: 60px 24px;
     gap: 64px;
+    overflow-x: hidden;
   }
-  .leaders-grid {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    justify-content: flex-start;
-    gap: 18px;
-    padding-bottom: 14px;
-    -webkit-overflow-scrolling: touch;
-  }
-  .leaders-grid::-webkit-scrollbar {
-    height: 7px;
-  }
-  .leaders-grid::-webkit-scrollbar-thumb {
-    background: rgba(184,134,11,0.35);
-    border-radius: 999px;
-  }
-  .leader-card {
-    flex: 0 0 220px;
-    min-width: 220px;
-  }
+ 
+  .leader-card { width: 200px; flex: 0 0 200px; }
+  .team-card { width: 170px; flex: 0 0 170px; }
+ 
   .lt-divider { display: none; }
   .about-content { padding: 60px 24px; }
- 
-  .team-card.tc-prev  { transform: translateX(-180px) scale(0.82); }
-  .team-card.tc-next  { transform: translateX(180px)  scale(0.82); }
-  .team-card.tc-far-prev { transform: translateX(-320px) scale(0.65); }
-  .team-card.tc-far-next { transform: translateX(320px)  scale(0.65); }
 }
  
 @media (max-width: 600px) {
   .hero-title { font-size: 3rem; }
   .project-grid, .media-images { gap: 24px; }
-  .team-card.tc-prev  { transform: translateX(-140px) scale(0.75); }
-  .team-card.tc-next  { transform: translateX(140px)  scale(0.75); }
-  .team-card.tc-far-prev { transform: translateX(-260px) scale(0.6); opacity: 0.1; }
-  .team-card.tc-far-next { transform: translateX(260px)  scale(0.6); opacity: 0.1; }
+  .leader-card { width: 190px; flex: 0 0 190px; }
+  .team-card { width: 150px; flex: 0 0 150px; }
+  .team-carousel-btn { width: 32px; height: 32px; font-size: 1rem; }
 }
