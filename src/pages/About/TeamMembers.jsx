@@ -1,0 +1,136 @@
+import { useEffect, useState } from "react"
+import "../Home/Home.css"
+import { supabase } from "../../supabaseClient"
+
+function TeamMembers() {
+  const [teamMembers, setTeamMembers] = useState([])
+  const [activeTeamIndex, setActiveTeamIndex] = useState(0)
+
+  useEffect(() => {
+    const fetchTeamMembers = async () => {
+      const { data, error } = await supabase
+        .from("team")
+        .select("*")
+        .order("created_at", { ascending: false })
+
+      if (!error) setTeamMembers(data || [])
+    }
+
+    fetchTeamMembers()
+  }, [])
+
+  useEffect(() => {
+    const handleKey = (event) => {
+      if (!teamMembers.length) return
+      if (event.key === "ArrowLeft") changeTeamMember(-1)
+      if (event.key === "ArrowRight") changeTeamMember(1)
+    }
+
+    window.addEventListener("keydown", handleKey)
+    return () => window.removeEventListener("keydown", handleKey)
+  }, [teamMembers.length, activeTeamIndex])
+
+  const changeTeamMember = (direction) => {
+    setActiveTeamIndex((previous) =>
+      (previous + direction + teamMembers.length) % teamMembers.length
+    )
+  }
+
+  const activeMember = teamMembers[activeTeamIndex] || null
+  const prevMember = teamMembers[(activeTeamIndex - 1 + teamMembers.length) % teamMembers.length] || null
+  const peekMember = teamMembers[(activeTeamIndex + 1) % teamMembers.length] || null
+
+  return (
+    <section className="leaders-team-section team-members-page">
+      <div className="lt-col lt-team">
+        <p className="section-eyebrow center">The People Behind the Work</p>
+        <h1 className="section-heading center" style={{ color: "var(--white)" }}>Team Members</h1>
+        <div className="lt-rule" />
+
+        {teamMembers.length > 0 ? (
+          <div className="team-carousel-outer">
+            <div className="team-carousel-wrap">
+              <button
+                className="team-carousel-btn btn-prev"
+                onClick={() => changeTeamMember(-1)}
+                aria-label="Previous team member"
+              >
+                &#8592;
+              </button>
+
+              <div className="team-carousel-stage">
+                {activeMember && (
+                  <>
+                    {prevMember && (
+                      <div className="team-card team-card-peek prev" aria-hidden="true">
+                        <div className="team-img-wrap">
+                          <img src={prevMember.image} alt={prevMember.name} />
+                        </div>
+                        <div className="team-info">
+                          <h3>{prevMember.name}</h3>
+                          <p>{prevMember.role}</p>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="team-card team-card-active" key={activeMember.id}>
+                      <div className="team-img-wrap">
+                        <img
+                          src={activeMember.image}
+                          alt={activeMember.name}
+                          onError={(event) => {
+                            event.target.onerror = null
+                            event.target.src = "https://via.placeholder.com/220x260?text=No+Image"
+                          }}
+                        />
+                      </div>
+                      <div className="team-info">
+                        <h3>{activeMember.name}</h3>
+                        <p>{activeMember.role}</p>
+                      </div>
+                    </div>
+
+                    {peekMember && (
+                      <div className="team-card team-card-peek next" aria-hidden="true">
+                        <div className="team-img-wrap">
+                          <img src={peekMember.image} alt={peekMember.name} />
+                        </div>
+                        <div className="team-info">
+                          <h3>{peekMember.name}</h3>
+                          <p>{peekMember.role}</p>
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+
+              <button
+                className="team-carousel-btn btn-next"
+                onClick={() => changeTeamMember(1)}
+                aria-label="Next team member"
+              >
+                &#8594;
+              </button>
+            </div>
+
+            <div className="team-carousel-dots">
+              {teamMembers.map((member, index) => (
+                <button
+                  key={member.id}
+                  className={`team-dot ${index === activeTeamIndex ? "active" : ""}`}
+                  onClick={() => setActiveTeamIndex(index)}
+                  aria-label={`Go to ${member.name}`}
+                />
+              ))}
+            </div>
+          </div>
+        ) : (
+          <p className="empty-msg center">No team members available</p>
+        )}
+      </div>
+    </section>
+  )
+}
+
+export default TeamMembers

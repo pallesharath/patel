@@ -257,6 +257,27 @@ body {
   line-height: 1.85;
   color: rgba(253, 250, 246, 0.88);
 }
+
+.about-text {
+  margin: 0;
+}
+
+.about-text-collapsible {
+  display: block;
+}
+
+.about-read-more {
+  margin-top: 14px;
+  border: 0;
+  background: transparent;
+  color: var(--gold-light);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 0;
+  cursor: pointer;
+}
  
 /* CHAIRMAN */
 .chairman-section,
@@ -543,6 +564,67 @@ body {
  
 .press-img-wrap a { display: block; }
 .press-img-wrap:hover img { transform: scale(1.03); }
+
+.media-carousel-card {
+  animation: mediaCarouselFade 0.45s ease both;
+}
+
+@keyframes mediaCarouselFade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.media-carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.media-carousel-controls > button {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--gold);
+  cursor: pointer;
+  font-size: 1.05rem;
+  transition: 0.25s ease;
+}
+
+.media-carousel-controls > button:hover {
+  background: var(--gold);
+  color: var(--stone);
+}
+
+.media-carousel-dots {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.media-carousel-dots button {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.media-carousel-dots button.active {
+  background: var(--gold);
+  transform: scale(1.25);
+}
  
 .press-cta, .view-more { margin-top: 36px; }
  
@@ -598,6 +680,12 @@ body {
   min-width: 0;
   position: relative;
   z-index: 1;
+}
+
+.lt-team {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
 }
  
 .lt-divider {
@@ -710,20 +798,24 @@ body {
 }
  
 /* Team scroll strip — same card language as leadership, no blur/scale/3D */
-.team-carousel-outer { position: relative; z-index: 1; }
+.team-carousel-outer {
+  position: relative;
+  z-index: 1;
+}
  
 .team-carousel-wrap {
   position: relative;
   display: flex;
   align-items: center;
+  justify-content: center;
+  gap: 12px;
 }
- 
 .team-card {
   background: rgba(255,255,255,0.05);
   border: 1px solid rgba(184,134,11,0.25);
   border-radius: 6px;
-  width: 180px;
-  flex: 0 0 180px;
+  width: 220px;
+  flex: 0 0 220px;
   scroll-snap-align: start;
   overflow: hidden;
   text-align: center;
@@ -747,6 +839,49 @@ body {
 }
  
 .team-card:hover .team-img-wrap img { transform: scale(1.06); }
+
+/* Focused carousel stage: show one main card and a blurred peek */
+.team-carousel-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  overflow: visible;
+}
+
+.team-card-active {
+  transform: scale(1);
+  opacity: 1;
+  filter: none;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+  z-index: 3;
+  /* Motion: fade + scale in every time the active member changes.
+     Paired with key={activeMember.id} in Home.jsx so React remounts
+     this node (and therefore replays the animation) on every switch. */
+  animation: teamCardIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes teamCardIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.team-card-peek {
+  transform: scale(0.95);
+  opacity: 0.75;
+  filter: blur(2px);
+  z-index: 2;
+  transition: transform 0.4s ease, opacity 0.4s ease, filter 0.4s ease;
+}
+
+.team-card-peek.prev { margin-right: -28px; }
+.team-card-peek.next { margin-left: -28px; }
  
 .team-info { padding: 14px; text-align: center; }
  
@@ -791,6 +926,28 @@ body {
 .team-carousel-btn:hover {
   background: var(--gold-light);
   transform: scale(1.08);
+}
+ 
+.team-carousel-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+ 
+.team-dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: 1px solid rgba(184,134,11,0.6);
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  cursor: pointer;
+}
+ 
+.team-dot.active {
+  background: var(--gold-light);
+  border-color: var(--gold-light);
+  transform: scale(1.1);
 }
  
 /* ─── RESPONSIVE ─── */
@@ -854,8 +1011,13 @@ body {
     overflow-x: hidden;
   }
  
-  .leader-card { width: 200px; flex: 0 0 200px; }
-  .team-card { width: 170px; flex: 0 0 170px; }
+  /* Bigger leader cards + images on mobile */
+  .leader-card { width: 240px; flex: 0 0 240px; }
+  .leader-img-wrap { height: 240px; }
+  .leader-card img,
+  .leader-img-wrap img { height: 240px; }
+  .team-card { width: min(258px, 70vw); flex: 0 0 min(258px, 70vw); }
+  .team-card-peek { margin-left: -12px; }
  
   .lt-divider { display: none; }
   .about-content { padding: 60px 24px; }
@@ -864,7 +1026,14 @@ body {
 @media (max-width: 600px) {
   .hero-title { font-size: 3rem; }
   .project-grid, .media-images { gap: 24px; }
-  .leader-card { width: 190px; flex: 0 0 190px; }
-  .team-card { width: 150px; flex: 0 0 150px; }
+
+  /* Bigger leader cards + images on small mobile */
+  .leader-card { width: 220px; flex: 0 0 220px; }
+  .leader-img-wrap { height: 220px; }
+  .leader-card img,
+  .leader-img-wrap img { height: 220px; }
+  .team-carousel-stage { min-height: 320px; }
+  .team-card { width: min(220px, 70vw); flex: 0 0 min(220px, 70vw); }
+  .team-card-peek { margin-left: -10px; transform: scale(0.88); }
   .team-carousel-btn { width: 32px; height: 32px; font-size: 1rem; }
 }

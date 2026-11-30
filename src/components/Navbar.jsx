@@ -69,6 +69,7 @@ function Navbar() {
             <ul className="dropdown">
               <li><Link to="/history" onClick={closeMobileMenu}>{t('nav.history')}</Link></li>
               <li><Link to="/custodian" onClick={closeMobileMenu}>{t('nav.custodian')}</Link></li>
+              <li><Link to="/team-members" onClick={closeMobileMenu}>{t('nav.teamMembers')}</Link></li>
             </ul>
           )}
         </li>

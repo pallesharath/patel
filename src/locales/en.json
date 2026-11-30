@@ -12,22 +12,15 @@
   "chairman": {
     "eyebrow": "Leadership",
     "title": "Thella Satheesh Patel",
-    "content": "Mr. Thella Satheesh Patel is the Founder and Chairman of the Vedha Pudami Foundation. With more than 14 years of experience, he has conducted extensive research on ancient history, temple architecture, and the cultural heritage of India. Through evidence-based research, his primary aim is to uncover historical truths and share that knowledge with society. Under his leadership, the foundation has initiated several impactful social programs and research initiatives."
-  },
-  "leaders": {
-    "eyebrow": "Core Leadership",
-    "title": "Pillars of the Foundation",
-    "viceChairman": "Vice Chairman",
-    "generalSecretary": "General Secretary",
-    "jointSecretary": "Joint Secretary"
+    "content": "Mr. Thella Satheesh Patel is the Founder and Chairman of the Vedha Pudami Foundation. With over 14 years of experience, he has conducted extensive research on ancient Indian history, temple architecture, historical lakes, and cultural heritage. His research focuses on uncovering historical facts, understanding ancient water management systems, and preserving India's heritage. Under his leadership, the foundation has launched several social programs and research initiatives to promote historical awareness and cultural preservation."
   },
   "projects": {
     "eyebrow": "What's Ahead",
     "title": "Upcoming Projects"
   },
   "press": {
-    "eyebrow": "In the News",
-    "title": "Press Coverage"
+    "eyebrow": "Research & Initiatives",
+    "title": "Our Research & Initiatives"
   },
   "language": {
     "english": "English",
@@ -39,6 +32,7 @@
     "about": "About",
     "history": "History",
     "custodian": "Custodian",
+    "teamMembers": "Team Members",
     "media": "Media",
     "articles": "Articles",
     "press": "Press Coverage",
