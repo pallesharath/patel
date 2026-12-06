@@ -9,6 +9,16 @@ import owner from "../../assets/owner.jpg"
 
 import { supabase } from "../../supabaseClient"
 
+const getProjectImages = (image) => {
+  if (!image) return []
+  try {
+    const parsed = JSON.parse(image)
+    if (Array.isArray(parsed)) return parsed.filter((url) => typeof url === "string")
+  } catch {
+    // Older projects store a single URL instead of a JSON array.
+  }
+  return [image]
+}
 
 
 function Home() {
@@ -17,6 +27,7 @@ function Home() {
   const [projects, setProjects] = useState([])
   const [pressItems, setPressItems] = useState([])
   const [projectIndex, setProjectIndex] = useState(0)
+  const [projectImageIndex, setProjectImageIndex] = useState(0)
   const [pressIndex, setPressIndex] = useState(0)
   const [pressLoading, setPressLoading] = useState(true)
   const [isMobileView, setIsMobileView] = useState(() => typeof window !== "undefined" ? window.innerWidth <= 900 : false)
@@ -43,7 +54,11 @@ function Home() {
         .select("id, tittle, image")
         .order("id", { ascending: false })
       if (!error) {
-        setProjects((data || []).map((p) => ({ ...p, title: p.tittle, imageUrl: p.image || null })))
+        setProjects((data || []).map((p) => ({
+          ...p,
+          title: p.tittle,
+          imageUrls: getProjectImages(p.image),
+        })))
       }
     }
 
@@ -97,6 +112,12 @@ function Home() {
 
   const activeProject = projects[projectIndex] || null
   const activePress = pressItems[pressIndex] || null
+  const activeProjectImages = activeProject?.imageUrls || []
+  const activeProjectImage = activeProjectImages[projectImageIndex % (activeProjectImages.length || 1)]
+
+  useEffect(() => {
+    setProjectImageIndex(0)
+  }, [activeProject?.id])
 
   const changeProject = (direction) => {
     if (!projects.length) return
@@ -192,7 +213,7 @@ function Home() {
                 <span className="corner-bl" />
                 <div className="project-img-wrap">
                   <img
-                    src={activeProject.imageUrl}
+                    src={activeProjectImage}
                     alt={activeProject.title}
                     onError={e => { e.target.onerror = null; e.target.src = 'https://via.placeholder.com/480x360?text=No+Image' }}
                   />
@@ -201,6 +222,21 @@ function Home() {
               </div>
             ) : <p className="empty-msg">No upcoming projects</p>}
           </div>
+          {activeProjectImages.length > 1 && (
+            <div className="media-carousel-controls">
+              <button
+                type="button"
+                onClick={() => setProjectImageIndex((index) => (index - 1 + activeProjectImages.length) % activeProjectImages.length)}
+                aria-label="Previous project image"
+              >&#8592;</button>
+              <span>{projectImageIndex + 1} / {activeProjectImages.length}</span>
+              <button
+                type="button"
+                onClick={() => setProjectImageIndex((index) => (index + 1) % activeProjectImages.length)}
+                aria-label="Next project image"
+              >&#8594;</button>
+            </div>
+          )}
           {projects.length > 1 && (
             <div className="media-carousel-controls">
               <button type="button" onClick={() => changeProject(-1)} aria-label="Previous project">&#8592;</button>

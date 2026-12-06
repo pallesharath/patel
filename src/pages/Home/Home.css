@@ -656,6 +656,96 @@ body {
    LEADERS + TEAM — SIDE BY SIDE, SAME SCROLL
    STRIP DESIGN ON EVERY SCREEN SIZE
    ═══════════════════════════════════════════ */
+
+.pillars-section {
+  position: relative;
+  padding: 88px 24px 96px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(184,134,11,0.12), transparent 55%),
+    var(--stone);
+}
+
+.pillars-content {
+  position: relative;
+  z-index: 1;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.pillars-section .section-heading {
+  color: var(--forest);
+}
+
+.pillars-rule {
+  width: 52px;
+  height: 2px;
+  margin: 20px auto 42px;
+  background: var(--gold);
+}
+
+.pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 300px));
+  justify-content: center;
+  gap: 32px;
+}
+
+.pillar-card {
+  overflow: hidden;
+  background: var(--white);
+  border: 1px solid var(--sandstone);
+  border-radius: 6px;
+  box-shadow: 0 12px 32px rgba(28,20,16,0.12);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.pillar-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 40px rgba(28,20,16,0.18);
+}
+
+.pillar-image-wrap {
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  background: var(--white);
+}
+
+.pillar-image-wrap img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  transition: transform 0.5s ease;
+}
+
+.pillar-card:hover .pillar-image-wrap img {
+  transform: scale(1.03);
+}
+
+.pillar-info {
+  padding: 20px 16px 22px;
+  border-top: 3px solid var(--gold);
+  text-align: center;
+}
+
+.pillar-info h2 {
+  margin-bottom: 6px;
+  color: var(--forest);
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 2.4vw, 1.45rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.pillar-info p {
+  color: var(--terracotta);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
  
 .leaders-team-section {
   background: var(--forest);
@@ -1010,6 +1100,9 @@ body {
     gap: 64px;
     overflow-x: hidden;
   }
+
+  .pillars-section { padding: 64px 24px 72px; }
+  .pillars-grid { gap: 22px; }
  
   /* Bigger leader cards + images on mobile */
   .leader-card { width: 240px; flex: 0 0 240px; }
@@ -1026,6 +1119,11 @@ body {
 @media (max-width: 600px) {
   .hero-title { font-size: 3rem; }
   .project-grid, .media-images { gap: 24px; }
+  .pillars-section { padding: 56px 16px 64px; }
+  .pillars-grid { gap: 14px; }
+  .pillar-info { padding: 16px 10px 18px; }
+  .pillar-info h2 { font-size: 1rem; }
+  .pillar-info p { font-size: 0.62rem; letter-spacing: 0.1em; }
 
   /* Bigger leader cards + images on small mobile */
   .leader-card { width: 220px; flex: 0 0 220px; }
