@@ -971,9 +971,10 @@ body {
 .team-carousel-wrap {
   position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 16px;
 }
 .team-card {
   background: rgba(255,255,255,0.05);
@@ -1012,6 +1013,7 @@ body {
   justify-content: center;
   gap: 18px;
   overflow: visible;
+  width: 100%;
 }
 
 .team-card-active {
@@ -1085,7 +1087,13 @@ body {
   justify-content: center;
   transition: background 0.25s ease, transform 0.25s ease;
   line-height: 1;
-  margin: 0 8px;
+  margin: 0;
+}
+
+.team-carousel-controls {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
 }
  
 .team-carousel-btn:hover {

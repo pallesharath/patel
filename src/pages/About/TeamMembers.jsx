@@ -94,14 +94,6 @@ function TeamMembers({ showTeamSection = true, showPillars = false }) {
             {teamMembers.length > 0 ? (
               <div className="team-carousel-outer">
                 <div className="team-carousel-wrap">
-                  <button
-                    className="team-carousel-btn btn-prev"
-                    onClick={() => changeTeamMember(-1)}
-                    aria-label="Previous team member"
-                  >
-                    &#8592;
-                  </button>
-
                   <div className="team-carousel-stage">
                     {activeMember && (
                       <>
@@ -149,13 +141,22 @@ function TeamMembers({ showTeamSection = true, showPillars = false }) {
                     )}
                   </div>
 
-                  <button
-                    className="team-carousel-btn btn-next"
-                    onClick={() => changeTeamMember(1)}
-                    aria-label="Next team member"
-                  >
-                    &#8594;
-                  </button>
+                  <div className="team-carousel-controls">
+                    <button
+                      className="team-carousel-btn btn-prev"
+                      onClick={() => changeTeamMember(-1)}
+                      aria-label="Previous team member"
+                    >
+                      &#8592;
+                    </button>
+                    <button
+                      className="team-carousel-btn btn-next"
+                      onClick={() => changeTeamMember(1)}
+                      aria-label="Next team member"
+                    >
+                      &#8594;
+                    </button>
+                  </div>
                 </div>
 
                 <div className="team-carousel-dots">
