@@ -565,6 +565,21 @@ body {
 .press-img-wrap a { display: block; }
 .press-img-wrap:hover img { transform: scale(1.03); }
 
+.poster-image-button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.poster-image-button:focus-visible {
+  outline: 3px solid var(--gold-light);
+  outline-offset: -3px;
+}
+
 .media-carousel-card {
   animation: mediaCarouselFade 0.45s ease both;
 }
@@ -624,6 +639,66 @@ body {
 .media-carousel-dots button.active {
   background: var(--gold);
   transform: scale(1.25);
+}
+
+.poster-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(10,12,10,0.88);
+  backdrop-filter: blur(4px);
+}
+
+.poster-lightbox-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  max-width: 94vw;
+  max-height: 96vh;
+}
+
+.poster-lightbox-content > img {
+  display: block;
+  max-width: 92vw;
+  max-height: 84vh;
+  object-fit: contain;
+  background: var(--white);
+  box-shadow: 0 20px 70px rgba(0,0,0,0.45);
+}
+
+.poster-lightbox-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(255,255,255,0.7);
+  border-radius: 50%;
+  background: rgba(26,58,46,0.88);
+  color: white;
+  font-size: 1.8rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.poster-lightbox-link {
+  padding: 8px 18px;
+  border-radius: 3px;
+  background: var(--stone);
+  color: var(--forest);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.poster-lightbox-link:hover {
+  background: var(--gold-light);
 }
  
 .press-cta, .view-more { margin-top: 36px; }

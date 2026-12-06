@@ -32,6 +32,7 @@ function Home() {
   const [pressLoading, setPressLoading] = useState(true)
   const [isMobileView, setIsMobileView] = useState(() => typeof window !== "undefined" ? window.innerWidth <= 900 : false)
   const [isAboutExpanded, setIsAboutExpanded] = useState(false)
+  const [selectedPoster, setSelectedPoster] = useState(null)
 
   useEffect(() => {
     const fetchLatestUpdate = async () => {
@@ -95,20 +96,20 @@ function Home() {
   }, [])
 
   useEffect(() => {
-    if (projects.length <= 1) return undefined
+    if (projects.length <= 1 || selectedPoster) return undefined
     const timer = window.setInterval(() => {
       setProjectIndex((current) => (current + 1) % projects.length)
     }, 4000)
     return () => window.clearInterval(timer)
-  }, [projects.length])
+  }, [projects.length, selectedPoster])
 
   useEffect(() => {
-    if (pressItems.length <= 1) return undefined
+    if (pressItems.length <= 1 || selectedPoster) return undefined
     const timer = window.setInterval(() => {
       setPressIndex((current) => (current + 1) % pressItems.length)
     }, 4000)
     return () => window.clearInterval(timer)
-  }, [pressItems.length])
+  }, [pressItems.length, selectedPoster])
 
   const activeProject = projects[projectIndex] || null
   const activePress = pressItems[pressIndex] || null
@@ -137,6 +138,22 @@ function Home() {
     window.addEventListener("resize", handleResize)
     return () => window.removeEventListener("resize", handleResize)
   }, [])
+
+  useEffect(() => {
+    if (!selectedPoster) return undefined
+
+    const previousOverflow = document.body.style.overflow
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setSelectedPoster(null)
+    }
+
+    document.body.style.overflow = "hidden"
+    window.addEventListener("keydown", handleKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener("keydown", handleKeyDown)
+    }
+  }, [selectedPoster])
 
   return (
     <div className="home">
@@ -212,11 +229,18 @@ function Home() {
                 <span className="corner-tr" />
                 <span className="corner-bl" />
                 <div className="project-img-wrap">
-                  <img
-                    src={activeProjectImage}
-                    alt={activeProject.title}
-                    onError={e => { e.target.onerror = null; e.target.src = 'https://via.placeholder.com/480x360?text=No+Image' }}
-                  />
+                  <button
+                    type="button"
+                    className="poster-image-button"
+                    onClick={() => setSelectedPoster({ imageUrl: activeProjectImage, alt: activeProject.title })}
+                    aria-label={`Enlarge ${activeProject.title} poster`}
+                  >
+                    <img
+                      src={activeProjectImage}
+                      alt={activeProject.title}
+                      onError={e => { e.target.onerror = null; e.target.src = 'https://via.placeholder.com/480x360?text=No+Image' }}
+                    />
+                  </button>
                 </div>
                 <p className="project-title">{activeProject.title}</p>
               </div>
@@ -271,21 +295,22 @@ function Home() {
                 <span className="press-corner tr" />
                 <span className="press-corner bl" />
                 <span className="press-corner br" />
-                {activePress.linkUrl ? (
-                  <a href={activePress.linkUrl} target="_blank" rel="noreferrer" aria-label="Open press article">
-                    <img
-                      src={activePress.imageUrl}
-                      alt="Press coverage"
-                      onError={e => { e.target.onerror = null; e.target.src = 'https://via.placeholder.com/360x360?text=No+Image' }}
-                    />
-                  </a>
-                ) : (
+                <button
+                  type="button"
+                  className="poster-image-button"
+                  onClick={() => setSelectedPoster({
+                    imageUrl: activePress.imageUrl,
+                    alt: "Research and initiatives poster",
+                    linkUrl: activePress.linkUrl,
+                  })}
+                  aria-label="Enlarge research and initiatives poster"
+                >
                   <img
                     src={activePress.imageUrl}
-                    alt="Press coverage"
+                    alt="Research and initiatives poster"
                     onError={e => { e.target.onerror = null; e.target.src = 'https://via.placeholder.com/360x360?text=No+Image' }}
                   />
-                )}
+                </button>
               </div>
             ) : (
               <p className="empty-msg">No press coverage available</p>
@@ -315,6 +340,43 @@ function Home() {
           </div>
         </div>
       </section>
+
+      {selectedPoster && (
+        <div
+          className="poster-lightbox"
+          role="presentation"
+          onClick={() => setSelectedPoster(null)}
+        >
+          <div
+            className="poster-lightbox-content"
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedPoster.alt}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="poster-lightbox-close"
+              onClick={() => setSelectedPoster(null)}
+              aria-label="Close enlarged image"
+              autoFocus
+            >
+              &times;
+            </button>
+            <img src={selectedPoster.imageUrl} alt={selectedPoster.alt} />
+            {selectedPoster.linkUrl && (
+              <a
+                className="poster-lightbox-link"
+                href={selectedPoster.linkUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open related article
+              </a>
+            )}
+          </div>
+        </div>
+      )}
 
     </div>
   )
