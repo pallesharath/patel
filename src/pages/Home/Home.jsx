@@ -6,6 +6,7 @@ import "./Home.css"
 import banner from "../../assets/banner.jpg"
 import museum1 from "../../assets/museum1.jpg"
 import owner from "../../assets/owner.jpg"
+import TeamMembers from "../About/TeamMembers"
 
 import { supabase } from "../../supabaseClient"
 
@@ -216,6 +217,8 @@ function Home() {
           </p>
         </div>
       </section>
+
+      <TeamMembers showTeamSection={false} showPillars />
 
       {/* PROJECTS + PRESS */}
       <section className="media-section">
